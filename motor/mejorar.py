@@ -89,8 +89,28 @@ def componer(rgba, lado, fondo):
     return bg
 
 
+def levantar_oscuros(im):
+    """Productos oscuros (fumé, negros): recupera detalle en sombras con CLAHE suave + gamma,
+    solo si el objeto (lo que no es fondo claro) es muy oscuro."""
+    import cv2
+    a = cv2.cvtColor(np.asarray(im), cv2.COLOR_RGB2LAB)
+    L = a[..., 0]
+    m = L < 200
+    obj = L[m]
+    if obj.size < L.size * 0.05 or np.median(obj) > 70:
+        return im, False
+    croma = np.hypot(a[..., 1].astype(float) - 128, a[..., 2].astype(float) - 128)[m]
+    if np.median(croma) > 15:  # tiene color (rojo, ámbar): no es fumé/negro
+        return im, False
+    l2 = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8)).apply(L)
+    l2 = np.clip(255 * ((l2 / 255.0) ** 0.85), 0, 255).astype(np.uint8)
+    a[..., 0] = l2
+    return Image.fromarray(cv2.cvtColor(a, cv2.COLOR_LAB2RGB)), True
+
+
 def mejorar(src, dst, lado=1600, fondo='estudio'):
     im = ImageOps.exif_transpose(Image.open(src)).convert('RGB')
+    im, _ = levantar_oscuros(im)
     if max(im.size) < 1100:
         ai = upscale(im)
         # 70% IA + 30% ampliación clásica: nitidez sin el aspecto "pintado" de la IA pura

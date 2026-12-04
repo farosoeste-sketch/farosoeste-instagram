@@ -48,9 +48,11 @@ def main():
     ap.add_argument('--descartar', default='')
     ap.add_argument('--sin-hd', action='store_true', help='no pasar por mejorar.py (HD + fondo de estudio)')
     ap.add_argument('--fondo', default='estudio', choices=['estudio', 'blanco', 'original'])
+    ap.add_argument('--originales', default='', help='fotos (números crudos) que conservan su fondo: faro colocado en el vehículo, ambiente')
     a = ap.parse_args()
     cajas = json.loads(a.cajas)
     desc = {x.strip() for x in a.descartar.split(',') if x.strip()}
+    orig = {x.strip() for x in a.originales.split(',') if x.strip()}
     src = f'{REPO}/fotos_crudas/{a.codigo}'; dst = f'{REPO}/fotos/{a.codigo}'
     os.makedirs(dst, exist_ok=True)
     zooms, k = [], 0
@@ -71,7 +73,7 @@ def main():
         if not a.sin_hd:
             import sys as _s; _s.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
             from mejorar import mejorar
-            mejorar(f'{dst}/{k}.jpg', f'{dst}/{k}.jpg', fondo=a.fondo)
+            mejorar(f'{dst}/{k}.jpg', f'{dst}/{k}.jpg', fondo='original' if n in orig else a.fondo)
     if zooms:
         wsum = sum(z.shape[1] for z in zooms)
         sheet = np.full((220, wsum + 10 * len(zooms), 3), 255, np.uint8); x = 0

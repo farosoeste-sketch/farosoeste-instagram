@@ -66,7 +66,37 @@ def fotos_proveedor(codigo):
     return list(dict.fromkeys(urls))
 
 
+def variantes(url):
+    """Fotos de ML: probar primero la versión grande (2X, -F) y después la original."""
+    m = re.match(r'https://http2\.mlstatic\.com/D_(?:NQ_NP_(?:2X_)?)?(\d+-MLA\d+_\d+)-[A-Z]\.(webp|jpg)', url)
+    if not m:
+        return [url]
+    i = m.group(1)
+    return [f'https://http2.mlstatic.com/D_NQ_NP_2X_{i}-F.webp', f'https://http2.mlstatic.com/D_NQ_NP_2X_{i}-F.jpg',
+            f'https://http2.mlstatic.com/D_{i}-F.jpg', url]
+
+
 def guardar(url, path):
+    best = None
+    for u in variantes(url):
+        r = get(u)
+        if not r:
+            continue
+        try:
+            im = Image.open(io.BytesIO(r.content)).convert('RGB')
+        except Exception:
+            continue
+        if best is None or max(im.size) > max(best.size):
+            best = im
+        if max(im.size) >= 1000:
+            break
+    if best is None or min(best.size) < 250:
+        return False
+    best.save(path, 'JPEG', quality=94)
+    return True
+
+
+def _guardar_viejo(url, path):
     r = get(url)
     if not r:
         return False

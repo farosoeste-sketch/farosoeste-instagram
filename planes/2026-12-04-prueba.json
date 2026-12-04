@@ -1,0 +1,14 @@
+{
+  "semana": "2026-12-04-prueba",
+  "piezas": [
+    {"orden": 1, "dia": "2026-12-04", "hora": "16:30", "tipo": "reel", "slug": "amarok_fume",
+     "titulo": "Reel Amarok: faro trasero fumé (5240VAFF)",
+     "caption": "¿Querés darle otro look a tu Amarok? 🖤\n\nFaro trasero fumé para VW Amarok: cambia por completo la cola de la camioneta y se coloca en el mismo lugar que el original.\n\n✅ Derecho, izquierdo o el par\n✅ Despacho en el día y envío a todo el país\n✅ Factura A y B\n\n📸 ¿No sabés si le va a tu camioneta? Mandanos una foto por WhatsApp y te lo confirmamos.\n📲 11 7661-4459 (link directo en el perfil)\n\n#amarok #vwamarok #volkswagen #farotrasero #fume #autopartes #repuestosauto #zonaoeste #farosoeste",
+     "escenas": [
+       {"foto": "5240VAFF/1", "titulo": "¿Querés otro look\npara tu Amarok?", "pill": "VW Amarok", "accent": 1},
+       {"foto": "5240VAFF/2", "titulo": "Del rojo original\nal fumé", "pill": "Antes / después", "accent": 1, "fit": "cover"},
+       {"foto": "5240VAFF/3", "titulo": "Así queda puesto", "pill": "Faro trasero fumé", "accent": 0, "fit": "cover"}
+     ],
+     "cierre": {"line1": "¿Le va a tu Amarok?", "extra": "Mandanos una foto y te lo confirmamos"}}
+  ]
+}

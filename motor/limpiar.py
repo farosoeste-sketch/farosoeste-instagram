@@ -6,6 +6,7 @@ Uso:
   - cajas: por número de foto, rectángulos (en píxeles de la foto CRUDA) que rodean cada etiqueta, con un
     margen de ~10 px. Foto sin cajas = se copia tal cual. Si ninguna etiqueta, pasá '{}'.
   - descartar: números de fotos que no sirven (otro producto, borrosa, etiqueta imposible de sacar).
+  - Después de borrar etiquetas pasa cada foto por motor/mejorar.py (HD x4 + fondo de estudio), salvo --sin-hd.
   - Además genera fotos/<CODIGO>/_revision.jpg con un zoom de cada zona limpiada para controlarla a ojo.
 El borrado usa una máscara ajustada a la etiqueta (zonas claras dentro de la caja que no tocan el fondo)
 para no comerse el borde del faro.
@@ -45,6 +46,8 @@ def main():
     ap.add_argument('--codigo', required=True)
     ap.add_argument('--cajas', default='{}')
     ap.add_argument('--descartar', default='')
+    ap.add_argument('--sin-hd', action='store_true', help='no pasar por mejorar.py (HD + fondo de estudio)')
+    ap.add_argument('--fondo', default='estudio', choices=['estudio', 'blanco', 'original'])
     a = ap.parse_args()
     cajas = json.loads(a.cajas)
     desc = {x.strip() for x in a.descartar.split(',') if x.strip()}
@@ -63,12 +66,12 @@ def main():
                 z = im[max(0, y0 - 50):y1 + 50, max(0, x0 - 50):x1 + 50]
                 zooms.append(cv2.resize(z, (int(z.shape[1] * 220 / max(1, z.shape[0])), 220)))
         pil = Image.fromarray(cv2.cvtColor(im, cv2.COLOR_BGR2RGB))
-        if max(pil.size) < 800:
-            s = 900 / max(pil.size)
-            pil = pil.resize((int(pil.width * s), int(pil.height * s)), Image.LANCZOS)
-            pil = pil.filter(ImageFilter.UnsharpMask(radius=2, percent=70, threshold=2))
         k += 1
-        pil.save(f'{dst}/{k}.jpg', quality=93)
+        pil.save(f'{dst}/{k}.jpg', quality=95)
+        if not a.sin_hd:
+            import sys as _s; _s.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            from mejorar import mejorar
+            mejorar(f'{dst}/{k}.jpg', f'{dst}/{k}.jpg', fondo=a.fondo)
     if zooms:
         wsum = sum(z.shape[1] for z in zooms)
         sheet = np.full((220, wsum + 10 * len(zooms), 3), 255, np.uint8); x = 0

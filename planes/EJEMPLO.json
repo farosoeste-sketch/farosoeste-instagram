@@ -1,0 +1,24 @@
+{
+  "semana": "EJEMPLO",
+  "piezas": [
+    {"orden": 1, "dia": "2026-12-07", "hora": "19:00", "tipo": "reel", "slug": "hilux_upgrade",
+     "titulo": "Reel Hilux 2016+: upgrade a LED (3999CP)",
+     "caption": "¿Tu Hilux 2016 en adelante tiene faros halógenos? 💡\n\nPasala a LED...\n\n📲 11 7661-4459 (link directo en el perfil)",
+     "escenas": [
+       {"foto": "3338VA/1", "titulo": "¿Tu Hilux 2016+ tiene\nfaros halógenos?", "pill": "Hilux 2016 en adelante", "accent": 1},
+       {"comparar": ["3338VA/1", "3999CP/3"], "titulo": "Pasala a LED\ncon el faro de la 2020", "accent": 0, "seg": 3.4},
+       {"foto": "3999CP/2", "titulo": "El look de la Hilux nueva\nen tu camioneta", "pill": "Upgrade a LED", "accent": 1, "fit": "cover"}
+     ],
+     "cierre": {"line1": "¿Le va a tu Hilux?", "extra": "Mandanos una foto y te lo confirmamos"}},
+    {"orden": 2, "dia": "2026-12-08", "hora": "12:00", "tipo": "carrusel", "slug": "talleres",
+     "titulo": "Carrusel talleres",
+     "caption": "¿Tenés un taller en zona Oeste? 🔧 ...",
+     "slides": [
+       {"tipo": "portada", "pill": "PARA TALLERES", "titulo": ["¿Tenés un taller", "en zona Oeste?"], "accent": 1, "sub": "Te conseguimos el faro o la óptica que necesitás, sin vueltas.", "fotos": ["6889/6", "3999CP/5"]},
+       {"tipo": "grilla", "titulo": ["Stock de las líneas", "que más se piden"], "accent": 1, "items": [["3999CP/5", "Toyota Hilux 20-25"], ["6889/1", "Ford Ranger 12-19"], ["5940R/4", "VW Gol Power"], ["4557/3", "Sandero Stepway"], ["3660/3", "Toyota Etios"], ["10032/1", "Nissan Frontier"]], "nota": "+ ópticas delanteras, terceros stops, giros y parrillas"},
+       {"tipo": "lista", "titulo": ["Por qué los talleres", "nos eligen"], "accent": 1, "items": [["Despacho en el día", "Lo que pedís hoy, sale hoy."], ["Factura A y B", "Para tu contabilidad, sin problemas."], ["MercadoLíder Platinum", "Más de 1000 ventas nos respaldan."]], "foto": "3999CP/2"},
+       {"tipo": "producto", "titulo": ["Esta es la", "monoparábola"], "accent": 1, "sub": "Kit x2 ópticas · Gol Trend / Voyage 2009 a 2012", "foto": "OP-1618-19/6"},
+       {"tipo": "cta", "titulo": "Mandanos marca, modelo y año", "sub": "y te respondemos con stock y precio.", "nota": "Link directo en nuestro perfil"}
+     ]}
+  ]
+}

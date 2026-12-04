@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Arma un pedido de fotos para los códigos dados, usando las VENTAS de Mercado Libre para saber qué
-publicación (MLA) corresponde a cada código. La descarga la hace la GitHub Action (bajar-fotos.yml),
+"""Arma un pedido de fotos para los códigos dados: primero las fotos de las PUBLICACIONES propias de
+Mercado Libre (API de ítems), y además las publicaciones (MLA) de las ventas como dato. La descarga la hace la GitHub Action (bajar-fotos.yml),
 que entra a la publicación y baja sus fotos; si no puede, busca el código en la web del proveedor.
 
 Uso: python3 motor/fotos_ml.py --creds CREDS.json --codigos 5940FF,3999CP --out pedidos/<fecha>.json [--dias 120]
@@ -73,9 +73,37 @@ def main():
                         lst.append(i['id'])
         if len(o['results']) < 50:
             break
-    pedido = [{'codigo': c, 'mla': mla.get(c, [])[:3], 'proveedor_buscar': b} for b, c in want.items()]
+    # Fotos de las publicaciones propias (permiso de lectura de publicaciones, desde 04/12/2026)
+    urls = {}
+    ids, off = [], 0
+    while off < 1000:
+        r = curl([f'{API}/users/{seller}/items/search?status=active&limit=100&offset={off}'] + H)
+        if 'results' not in r:
+            break
+        ids += r['results']; off += 100
+        if off >= r.get('paging', {}).get('total', 0):
+            break
+    for i in range(0, len(ids), 20):
+        r = curl([f'{API}/items?ids={",".join(ids[i:i+20])}&attributes=id,title,seller_custom_field,attributes,pictures'] + H)
+        for row in r if isinstance(r, list) else []:
+            it = row.get('body') or {}
+            sku = it.get('seller_custom_field') or ''
+            for at in it.get('attributes') or []:
+                if at.get('id') == 'SELLER_SKU' and at.get('value_name'):
+                    sku = at['value_name']
+            b = base(sku)
+            if b not in want:
+                continue
+            lst = urls.setdefault(want[b], [])
+            for p in it.get('pictures') or []:
+                u = p.get('secure_url') or ''
+                if u.startswith('https://') and u not in lst and len(lst) < 10:
+                    lst.append(u)
+    pedido = [{'codigo': c, 'urls': urls.get(c, []), 'mla': mla.get(c, [])[:3], 'proveedor_buscar': b}
+              for b, c in want.items()]
     json.dump({'pedido': pedido}, open(a.out, 'w'), ensure_ascii=False, indent=1)
-    print(json.dumps({'creds_actualizadas': upd,
+    print(json.dumps({'creds_actualizadas': upd, 'publicaciones_revisadas': len(ids),
+                      'fotos_de_publicaciones': {c: len(v) for c, v in urls.items()},
                       'con_publicacion': {c: len(v) for c, v in mla.items()},
                       'sin_ventas_recientes': [c for c in want.values() if c not in mla]}, ensure_ascii=False))
 

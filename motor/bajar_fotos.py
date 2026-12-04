@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Corre dentro de la GitHub Action. Lee pedidos/*.json y baja las fotos a fotos_crudas/<CODIGO>/.
-Fuente 1: la publicación de Mercado Libre (MLA) -> imágenes grandes de la galería.
+Fuente 1: URLs de fotos de las publicaciones propias (vienen en el pedido, sacadas de la API de ML).
+Fuente 1b: la página de la publicación (MLA) -> suele estar bloqueada para robots.
 Fuente 2 (si no hubo fotos): la web del proveedor, buscando el código.
 Las fotos crudas NO se usan directo: el agente las revisa, borra etiquetas del proveedor y las pasa a fotos/.
 """
@@ -89,15 +90,14 @@ def main():
             if glob.glob(f'{out}/*.jpg'):
                 resumen[cod] = 'ya estaba'; continue
             os.makedirs(out, exist_ok=True)
-            urls, origen = [], ''
-            for m in e.get('mla', []):
+            urls, origen = list(e.get('urls', [])), ('mercadolibre' if e.get('urls') else '')
+            for m in ([] if urls else e.get('mla', [])):
                 urls += [u for u in fotos_ml(m) if u not in urls]
                 origen = 'mercadolibre'
                 if len(urls) >= MAX:
                     break
             if not urls and e.get('proveedor_buscar'):
                 urls = fotos_proveedor(e['proveedor_buscar']); origen = 'proveedor'
-            urls += [u for u in e.get('urls', []) if u not in urls]
             n = 0
             for u in urls[:MAX * 2]:
                 if n >= MAX:

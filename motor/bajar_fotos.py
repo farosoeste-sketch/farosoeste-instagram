@@ -81,7 +81,8 @@ def guardar(url, path):
 
 
 def main():
-    pedidos = sys.argv[1:] or glob.glob('pedidos/*.json')
+    # los más nuevos primero: un pedido nuevo (con fotos de las publicaciones) manda sobre uno viejo
+    pedidos = sys.argv[1:] or sorted(glob.glob('pedidos/*.json'), key=os.path.getmtime, reverse=True)
     resumen = {}
     for pf in pedidos:
         data = json.load(open(pf))

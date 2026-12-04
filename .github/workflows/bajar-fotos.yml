@@ -22,6 +22,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install requests pillow
+      - name: Diagnóstico tienda
+        run: python motor/diag_tienda.py || true
       - name: Bajar fotos
         run: python motor/bajar_fotos.py | tee resumen_fotos.txt
       - name: Guardar en el repo

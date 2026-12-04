@@ -52,9 +52,15 @@ def fotos_proveedor(codigo):
         return []
     links = list(dict.fromkeys(re.findall(r'href="(https://autopartesfal\.com/producto/[^"]+)"', r.text)))[:2]
     urls = []
+    cod = codigo.lower()
     for l in links:
         p = get(l)
-        if p:
+        if not p:
+            continue
+        skus = [x.strip().lower() for x in re.findall(r'class="sku"[^>]*>\s*([^<\s]+)', p.text)]
+        ok = any(s == cod or (s.endswith(cod) and re.fullmatch(r'0\d{0,3}', s[:len(s) - len(cod)] or '0')) for s in skus)
+        print('PROV', l, skus, 'match' if ok else 'NO', file=sys.stderr)
+        if ok:
             urls += re.findall(r'data-large_image="(https://[^"]+)"', p.text)
     return list(dict.fromkeys(urls))
 

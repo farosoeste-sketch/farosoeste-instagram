@@ -1,0 +1,35 @@
+name: Bajar fotos de productos
+
+on:
+  push:
+    paths:
+      - 'pedidos/**.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bajar-fotos
+  cancel-in-progress: false
+
+jobs:
+  bajar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests pillow
+      - name: Bajar fotos
+        run: python motor/bajar_fotos.py | tee resumen_fotos.txt
+      - name: Guardar en el repo
+        run: |
+          git config user.name "Faros Oeste bot"
+          git config user.email "farosoeste-sketch@users.noreply.github.com"
+          git add fotos_crudas
+          if git diff --cached --quiet; then echo "Nada nuevo"; exit 0; fi
+          git commit -m "Fotos crudas bajadas" -m "$(cat resumen_fotos.txt)"
+          git pull --rebase
+          git push

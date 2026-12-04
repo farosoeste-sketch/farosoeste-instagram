@@ -29,8 +29,13 @@ def fotos_ml(mla):
     num = re.sub(r'^MLA', '', mla)
     urls = []
     for page in (f'https://articulo.mercadolibre.com.ar/MLA-{num}', f'https://www.mercadolibre.com.ar/p/MLA{num}'):
-        r = get(page)
-        if not r:
+        try:
+            r = requests.get(page, headers=UA, timeout=30)
+        except Exception as ex:
+            print('ML', page, 'error', ex, file=sys.stderr); continue
+        print('ML', page, r.status_code, len(r.text), 'mlstatic' in r.text, r.url[:120], file=sys.stderr)
+        if r.status_code != 200:
+            print('ML snippet', r.text[:300].replace('\n', ' '), file=sys.stderr)
             continue
         ids = re.findall(r'https://http2\.mlstatic\.com/D_NQ_NP_(?:2X_)?(\d+-MLA\d+_\d+)-[A-Z]\.(?:webp|jpg)', r.text)
         for i in dict.fromkeys(ids):
